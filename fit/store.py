@@ -66,6 +66,34 @@ CREATE TABLE IF NOT EXISTS release_requests (
     state TEXT NOT NULL CHECK(state IN ('pending', 'signed')),
     payload TEXT
 );
+CREATE TABLE IF NOT EXISTS clamp_transfers (
+    transfer_id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    set_id TEXT NOT NULL REFERENCES workshop_sets(set_id),
+    trial_id TEXT NOT NULL,
+    handoff_id TEXT NOT NULL,
+    payload TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS clamp_transfers_by_set ON clamp_transfers(set_id);
+CREATE TABLE IF NOT EXISTS clamp_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    transfer_id TEXT NOT NULL REFERENCES clamp_transfers(transfer_id),
+    request_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('close', 'authorize', 'open')),
+    side TEXT NOT NULL DEFAULT 'delivery' CHECK(side IN ('delivery', 'transport')),
+    handoff_id TEXT NOT NULL,
+    receipt_id TEXT NOT NULL UNIQUE,
+    payload TEXT NOT NULL,
+    created_seq INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS clamp_action_request
+    ON clamp_actions(transfer_id, request_id, kind);
+CREATE TABLE IF NOT EXISTS clamp_grants (
+    transfer_id TEXT PRIMARY KEY REFERENCES clamp_transfers(transfer_id),
+    winner_side TEXT NOT NULL CHECK(winner_side IN ('delivery', 'transport')),
+    winner_request_id TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('granted', 'superseded'))
+);
 '''
 
 

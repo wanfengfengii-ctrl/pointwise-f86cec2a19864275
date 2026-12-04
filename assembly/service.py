@@ -3,6 +3,7 @@ from contextlib import closing
 from dataclasses import asdict
 from http.server import ThreadingHTTPServer
 
+import assembly.clamp as clamp
 from assembly.release import sign_release
 from assembly.retrieve import get_release
 from bench.assignment import assign_fixture, get_fixture_use
@@ -102,15 +103,52 @@ class WorkshopRequestHandler(JsonHandler):
                 return 200, get_release(db, key)
         raise BusinessError(404, 'unknown_route')
 
+    def _release(self, db, value):
+        return sign_release(db, value, self.server.peer)
+
+    def _clamp_route(self, db, method, path, body):
+        if path == ('clamp-transfers',):
+            if method != 'POST':
+                raise BusinessError(404, 'unknown_route')
+            return clamp.register_transfer(db, body, self.server.peer)
+        if len(path) == 2 and path[0] == 'clamp-transfers':
+            transfer_id = identifier(path[1], 'transfer_id')
+            if method == 'GET':
+                return 200, clamp.delivery_view(db, transfer_id)
+            raise BusinessError(404, 'unknown_route')
+        if len(path) == 3 and path[0] == 'clamp-transfers':
+            transfer_id = identifier(path[1], 'transfer_id')
+            entry = path[2]
+            if entry == 'grant':
+                if method != 'POST':
+                    raise BusinessError(404, 'unknown_route')
+                return clamp.grant_endpoint(db, transfer_id, body)
+            if method != 'POST':
+                raise BusinessError(404, 'unknown_route')
+            if entry == 'close':
+                return clamp.delivery_close(db, transfer_id, body)
+            if entry == 'authorize':
+                return clamp.delivery_authorize(db, transfer_id, body, self.server.peer)
+            if entry == 'open':
+                return clamp.delivery_open(db, transfer_id, body, self.server.peer)
+        return None
+
     def route(self, method, path, query, body):
         with closing(open_fit_store(self.server.db_path)) as db:
             if method == 'POST' and path == ('trials',):
                 return self._trial(db, body, query)
             if query:
                 raise BusinessError(400, 'invalid_query')
+            if path and path[0] == 'clamp-transfers':
+                result = self._clamp_route(db, method, path, body)
+                if result is not None:
+                    return result
+                raise BusinessError(404, 'unknown_route')
             if method == 'GET':
                 with fit_transaction(db):
                     return self._get(db, path)
+            if path == ('releases',):
+                return self._release(db, body)
             if path == ('bench', 'use'):
                 return self._use(db, body)
             if len(path) == 3 and path[0] == 'trials' and path[2] == 'dispatch':
@@ -118,7 +156,6 @@ class WorkshopRequestHandler(JsonHandler):
             writes = {
                 ('patterns', 'freeze'): freeze_pattern, ('sets', 'init'): self._initialize,
                 ('bench', 'fixtures'): record_fixture, ('bench', 'calibrations'): record_calibration,
-                ('releases',): sign_release,
             }
             action = writes.get(path)
             if action is None:

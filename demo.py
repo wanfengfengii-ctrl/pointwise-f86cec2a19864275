@@ -140,6 +140,33 @@ class WorkshopSession:
         return self.fit('/trials', self.trial_message(duty['piece_id'], trial_id, duty['slot'], shift), 201)
 
 
+def clamp_demo():
+    """Drive the real HTTP dual-clamp scenarios and show the signed evidence."""
+    import clamp_lab
+
+    cases = []
+    for case_id, case in (('transport_first', clamp_lab.transport_first),
+                          ('delivery_first', clamp_lab.delivery_first)):
+        with TemporaryDirectory(prefix='shadow-clamp-demo-') as directory:
+            with clamp_lab.Lab(directory) as lab:
+                case(lab)
+                signed = lab.fit('/releases/Q')
+                cases.append({
+                    'case_id': case_id,
+                    'set_id': signed['set_id'],
+                    'first_receipt': signed['first_receipt'],
+                    'joint_actual': signed['joints'][0]['actual'],
+                    'clamp_transfer': signed['clamp_transfer'],
+                })
+    print('POINTWISE_CLAMP_SCENARIO ' + json.dumps({
+        'cases': cases,
+        'rule': '两夹实闭齐备后争办只准一侧获准；已获准原请求断联仍可实松一次；'
+                '交样夹验口后须原夹复闭并核到，运输夹实松即完成交接；'
+                '签件保存 transport_open 与承托 delivery_close 两端原执。',
+        'verification_entry': 'python3.11 -B clamp_lab.py exercise',
+    }, ensure_ascii=False))
+
+
 def main():
     with TemporaryDirectory(prefix='shadow-workshop-') as directory, WorkshopSession(directory) as shop:
         shop.prepare()
@@ -182,6 +209,7 @@ def main():
                       '返切合格孔的共同坐标为 (3,7)，B 为 (13,7)，右减左等于 (10,0)。'
                       '逐边手列 R→A→A-prime 和 R→B。',
         }, ensure_ascii=False))
+    clamp_demo()
 
 
 if __name__ == '__main__':

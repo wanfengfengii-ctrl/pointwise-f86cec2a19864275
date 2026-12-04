@@ -28,6 +28,26 @@ CREATE TABLE IF NOT EXISTS handoffs (
     payload TEXT NOT NULL,
     PRIMARY KEY(set_id, piece_id)
 );
+CREATE TABLE IF NOT EXISTS clamp_transfer_views (
+    transfer_id TEXT PRIMARY KEY,
+    set_id TEXT NOT NULL,
+    trial_id TEXT NOT NULL,
+    handoff_id TEXT NOT NULL,
+    payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS clamp_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    transfer_id TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('close', 'authorize', 'open')),
+    side TEXT NOT NULL DEFAULT 'transport' CHECK(side IN ('delivery', 'transport')),
+    handoff_id TEXT NOT NULL,
+    receipt_id TEXT NOT NULL UNIQUE,
+    payload TEXT NOT NULL,
+    created_seq INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS clamp_action_request
+    ON clamp_actions(transfer_id, request_id, kind);
 '''
 
 

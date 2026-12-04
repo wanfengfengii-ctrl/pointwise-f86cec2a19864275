@@ -15,5 +15,7 @@ def get_release(db, request_id):
         raise BusinessError(404, 'unknown_release_request', request_id=request_id)
     set_id, state, payload = row
     if state == 'signed':
-        return asdict(deserialize_release(payload))
+        # The stored snapshot already carries the full signed receipt,
+        # including the optional clamp_transfer evidence block.
+        return json.loads(payload)
     return pending_release(db, request_id, set_id)
