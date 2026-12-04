@@ -1,0 +1,59 @@
+{
+  "revision": {
+    "revision_id": "r1",
+    "pieces": [
+      {
+        "name": "R", "width": 20, "height": 12, "origin": [0, 0],
+        "outline": [
+          {"name": "p0", "point": [0, 0], "tolerance": 0},
+          {"name": "p1", "point": [20, 0], "tolerance": 1},
+          {"name": "p2", "point": [16, 12], "tolerance": 1},
+          {"name": "p3", "point": [0, 10], "tolerance": 1}
+        ],
+        "holes": [
+          {"name": "hinge", "point": [3, 7], "tolerance": 1},
+          {"name": "tail", "point": [13, 7], "tolerance": 1}
+        ]
+      },
+      {
+        "name": "A", "width": 8, "height": 12, "origin": [0, 0],
+        "outline": [
+          {"name": "p0", "point": [0, 0], "tolerance": 0},
+          {"name": "p1", "point": [8, 0], "tolerance": 1},
+          {"name": "p2", "point": [7, 12], "tolerance": 1},
+          {"name": "p3", "point": [0, 10], "tolerance": 1}
+        ],
+        "holes": [{"name": "hinge", "point": [3, 7], "tolerance": 1}]
+      },
+      {
+        "name": "B", "width": 10, "height": 12, "origin": [10, 0],
+        "outline": [
+          {"name": "p0", "point": [0, 0], "tolerance": 0},
+          {"name": "p1", "point": [10, 0], "tolerance": 1},
+          {"name": "p2", "point": [9, 12], "tolerance": 1},
+          {"name": "p3", "point": [0, 10], "tolerance": 1}
+        ],
+        "holes": [{"name": "hinge", "point": [3, 7], "tolerance": 1}]
+      },
+      {
+        "name": "A2", "width": 8, "height": 11, "origin": [0, 0],
+        "outline": [
+          {"name": "p0", "point": [0, 0], "tolerance": 0},
+          {"name": "p1", "point": [8, 0], "tolerance": 1},
+          {"name": "p2", "point": [7, 11], "tolerance": 1},
+          {"name": "p3", "point": [0, 10], "tolerance": 1}
+        ],
+        "holes": [{"name": "hinge", "point": [3, 7], "tolerance": 1}]
+      }
+    ],
+    "joints": [
+      {"name": "lap", "left": {"slot": "R", "hole": "hinge"},
+       "right": {"slot": "R", "hole": "tail"}, "target": [10, 0], "tolerance": 0}
+    ]
+  },
+  "set": {"set_id": "rehearsal", "revision_id": "r1", "roots": ["R"],
+          "configuration": {"production": "周末皮影排练", "material": "纸样片"}},
+  "fixture": {"fixture_id": "frame", "slots": ["R", "A", "B", "A2"],
+              "points": ["p0", "p1", "p2", "p3", "hinge", "tail"]},
+  "calibration": {"calibration_id": "cal-1", "fixture_id": "frame", "offset": [2, -1]}
+}

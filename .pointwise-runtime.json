@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "kind": "api",
+  "setup": [],
+  "start": [
+    "python3.11",
+    "-B",
+    "clamp_lab.py",
+    "serve",
+    "--host",
+    "${POINTWISE_HOST}",
+    "--port",
+    "${POINTWISE_PORT}"
+  ],
+  "readiness_path": "/trials/trial-R",
+  "verify": [
+    "python3.11",
+    "-B",
+    "check_project.py"
+  ],
+  "demo": [
+    "python3.11",
+    "-B",
+    "demo.py"
+  ]
+}
